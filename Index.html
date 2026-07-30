@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Te amo Sara</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f3e8ff 0%, #c084fc 50%, #7e22ce 100%);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        html {
+            height: -webkit-fill-available;
+        }
+
+        .bg-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.4);
+            animation: floatUp 8s infinite linear;
+            font-size: 20px;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0.5) rotate(0deg);
+                opacity: 0;
+            }
+            20% { opacity: 0.8; }
+            100% {
+                transform: translateY(-10vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 40px 24px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2),
+                        0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 36px;
+            letter-spacing: 0.5px;
+            color: #581c87;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: #7e22ce;
+            font-weight: 600;
+            margin-bottom: 32px;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            min-height: 80px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            font-size: 18px;
+            font-weight: 800;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            outline: none;
+            user-select: none;
+            touch-action: manipulation;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+            z-index: 12;
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+            z-index: 999;
+            position: relative;
+            /* Transición ultrarrápida (80ms) */
+            transition: transform 0.08s ease-out;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+            margin-top: 24px;
+            width: 100%;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .btn-whatsapp:active {
+            transform: scale(0.96);
+        }
+
+        .success-content {
+            display: none;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .success-content.active {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .success-title {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 34px;
+            letter-spacing: 0.5px;
+            color: #581c87;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .success-text {
+            font-size: 22px;
+            color: #7e22ce;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .extra-msg {
+            font-size: 18px;
+            color: #6b21a8;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-hearts" id="bgHearts"></div>
+
+    <div class="card" id="proposalCard">
+        <div id="questionContent">
+            <h1>¿Puedo ser tu novio?</h1>
+            <p class="subtitle">Mi sarita, de verdad quiero que seas mi novia un 29 de Julio </p>
+            
+            <div class="buttons-container" id="btnContainer">
+                <button class="btn btn-yes" id="btnYes">Obvi que si</button>
+                <button class="btn btn-no" id="btnNo">Te odio, no</button>
+            </div>
+        </div>
+
+        <div class="success-content" id="successContent">
+            <h2 class="success-title">Sabia que dirías que si, mi vida</h2>
+            <p class="success-text">Te amo mas que siete </p>
+            <p class="extra-msg">Ahora ven a mi que te extraño</p>
+            
+            <a href="https://wa.me/595984529043?text=Holi%20mi%20amor%2C%20te%20amo" 
+               target="_blank" 
+               class="btn btn-whatsapp" 
+               id="btnWa">
+                Aqui estoy 
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const bgHearts = document.getElementById('bgHearts');
+        const heartIcons = ['💜', '💖', '💗', '💕', '✨', '🌸'];
+
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'bg-heart';
+            heart.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            heart.style.animationDelay = (Math.random() * 5) + 's';
+            heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+            bgHearts.appendChild(heart);
+        }
+
+        const btnNo = document.getElementById('btnNo');
+        const btnYes = document.getElementById('btnYes');
+        const questionContent = document.getElementById('questionContent');
+        const successContent = document.getElementById('successContent');
+
+        let yesScale = 1;
+        let isMoving = false;
+
+        function moveNoButton(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            if (isMoving) return;
+            isMoving = true;
+
+            const rect = btnNo.getBoundingClientRect();
+            const btnWidth = rect.width || btnNo.offsetWidth || 100;
+            const btnHeight = rect.height || btnNo.offsetHeight || 50;
+            
+            const padding = 20;
+
+            const minX = padding + (btnWidth / 2);
+            const maxX = window.innerWidth - padding - (btnWidth / 2);
+            const minY = padding + (btnHeight / 2);
+            const maxY = window.innerHeight - padding - (btnHeight / 2);
+
+            const targetAbsoluteX = minX + Math.random() * (maxX - minX);
+            const targetAbsoluteY = minY + Math.random() * (maxY - minY);
+
+            const containerRect = document.getElementById('btnContainer').getBoundingClientRect();
+            const initialCenterX = containerRect.left + (containerRect.width / 2);
+            const initialCenterY = containerRect.top + (containerRect.height / 2);
+
+            const deltaX = targetAbsoluteX - initialCenterX;
+            const deltaY = targetAbsoluteY - initialCenterY;
+
+            btnNo.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+
+            yesScale += 0.1;
+            if (yesScale < 1.8) {
+                btnYes.style.transform = `scale(${yesScale})`;
+            }
+
+            // Reducido a 10ms para respuesta inmediata
+            setTimeout(() => {
+                isMoving = false;
+            }, 10);
+        }
+
+        // Eventos instantáneos para móvil y escritorio
+        btnNo.addEventListener('touchstart', moveNoButton, { passive: false });
+        btnNo.addEventListener('pointerdown', moveNoButton);
+        btnNo.addEventListener('click', moveNoButton);
+        btnNo.addEventListener('mouseenter', moveNoButton);
+        btnNo.addEventListener('mouseover', moveNoButton);
+
+        btnYes.addEventListener('click', function() {
+            launchConfetti();
+            questionContent.style.display = 'none';
+            btnNo.style.display = 'none';
+            successContent.classList.add('active');
+        });
+
+        function launchConfetti() {
+            const count = 200;
+            const defaults = { origin: { y: 0.7 } };
+
+            function fire(particleRatio, opts) {
+                confetti(Object.assign({}, defaults, opts, {
+                    particleCount: Math.floor(count * particleRatio)
+                }));
+            }
+
+            fire(0.25, { spread: 26, startVelocity: 55 });
+            fire(0.2, { spread: 60 });
+            fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+            fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+            fire(0.1, { spread: 120, startVelocity: 45 });
+
+            let duration = 3 * 1000;
+            let end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            })();
+        }
+    </script>
+</body>
+</html>
